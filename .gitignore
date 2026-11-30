@@ -1,1 +1,18 @@
+#ambiente virtual
+.venv/
+
+#python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+#env
 .env
+
+#ide
+.vscode/
+
+#banco
+*.db
+*.sqlite
+*.sqlite3
