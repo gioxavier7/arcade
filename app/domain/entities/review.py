@@ -1,9 +1,7 @@
-
 from datetime import datetime, timezone
 from typing import Optional
 
 from app.domain.exceptions.domain_exceptions import ValidationError
-
 
 class Review:
     #representa a avaliação de um user sobre um jogo

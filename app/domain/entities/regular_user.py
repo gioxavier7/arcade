@@ -1,6 +1,5 @@
 from app.domain.entities.user import User
 
-
 class RegularUser(User):
     # representa um usuário comum
 

@@ -1,11 +1,9 @@
-
 from datetime import date
 from typing import Optional
 
 from app.domain.enums.genre import Genre
 from app.domain.enums.platform import Platform
 from app.domain.exceptions.domain_exceptions import ValidationError
-
 
 class Game:
     #representa um jogo cadastrado no catálogo 

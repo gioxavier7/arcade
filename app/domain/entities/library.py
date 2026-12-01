@@ -1,10 +1,8 @@
-
 from typing import Optional
 
 from app.domain.entities.library_item import LibraryItem
 from app.domain.enums.game_status import GameStatus
 from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError)
-
 
 class Library:
     #representa a biblioteca pessoal de um user

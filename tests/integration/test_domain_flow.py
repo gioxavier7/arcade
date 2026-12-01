@@ -1,4 +1,3 @@
-
 from datetime import date
 
 from app.domain.entities.game import Game

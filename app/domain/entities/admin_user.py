@@ -1,6 +1,5 @@
 from app.domain.entities.user import User
 
-
 class AdminUser(User):
     # representa um usuário admin
 

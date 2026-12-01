@@ -1,11 +1,9 @@
-
 from datetime import datetime, timezone
 from typing import Optional
 from math import isfinite
 
 from app.domain.enums.game_status import GameStatus
 from app.domain.exceptions.domain_exceptions import ValidationError
-
 
 class LibraryItem:
     #representa um jogo dentro da biblioteca de um user
