@@ -1,10 +1,13 @@
-from flask import Blueprint, request, jsonify
+from datetime import date
+from flask import Blueprint, request, jsonify, session
+from werkzeug.exceptions import BadRequest
 from app.services.catalog_service import CatalogService
 from app.repositories.game_repository import GameRepository
+from app.repositories.user_repository import UserRepository
 from app.domain.entities.game import Game
 from app.domain.enums.genre import Genre
 from app.domain.enums.platform import Platform
-from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError,PermissionError,)
+from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError, PermissionError, AuthenticationError,)
 
 catalog_bp = Blueprint("catalog", __name__, url_prefix="/api/games")
 
@@ -23,21 +26,64 @@ def serialize_game(game):
         "platforms": [platform.value for platform in game.platforms],
     }
 
+def get_request_data():
+    try:
+        data = request.get_json()
+
+    except BadRequest as error:
+        raise ValidationError("JSON inválido.") from error
+
+    if not isinstance(data, dict):
+        raise ValidationError("Os dados devem ser enviados em formato JSON.")
+
+    return data
+
+def parse_release_date(value):
+    if not isinstance(value, str):
+        raise ValidationError("Data de lançamento inválida.")
+
+    try:
+        return date.fromisoformat(value)
+
+    except ValueError as error:
+        raise ValidationError("Data de lançamento inválida.") from error
+
 def get_current_user():
-    # será conectado ao sistema de autenticação jaja
-    return None
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return None
+
+    user = UserRepository().find_by_id(user_id)
+
+    if not user or not user.is_active:
+        session.clear()
+        return None
+
+    return user
+
+def require_authenticated_user():
+    user = get_current_user()
+
+    if user is None:
+        raise AuthenticationError("Autenticação necessária.")
+
+    return user
 
 @catalog_bp.route("", methods=["GET"])
 def list_games():
-    service = get_catalog_service()
-    games = service.list_games()
+    games = get_catalog_service().list_games()
 
-    return jsonify([serialize_game(game) for game in games]), 200
+    return jsonify([
+        serialize_game(game)
+        for game in games
+    ]), 200
 
 @catalog_bp.route("/<int:game_id>", methods=["GET"])
 def get_game(game_id):
     try:
         game = get_catalog_service().get_game(game_id)
+
         return jsonify(serialize_game(game)), 200
 
     except NotFoundError as error:
@@ -49,7 +95,11 @@ def search_games():
 
     try:
         games = get_catalog_service().search_games(query)
-        return jsonify([serialize_game(game) for game in games]), 200
+
+        return jsonify([
+            serialize_game(game)
+            for game in games
+        ]), 200
 
     except ValidationError as error:
         return jsonify({"error": str(error)}), 400
@@ -60,7 +110,10 @@ def filter_by_genre(genre):
         selected_genre = Genre(genre.lower())
         games = get_catalog_service().filter_by_genre(selected_genre)
 
-        return jsonify([serialize_game(game) for game in games]), 200
+        return jsonify([
+            serialize_game(game)
+            for game in games
+        ]), 200
 
     except ValueError:
         return jsonify({"error": "Gênero inválido."}), 400
@@ -71,7 +124,10 @@ def filter_by_platform(platform):
         selected_platform = Platform(platform.lower())
         games = get_catalog_service().filter_by_platform(selected_platform)
 
-        return jsonify([serialize_game(game) for game in games]), 200
+        return jsonify([
+            serialize_game(game)
+            for game in games
+        ]), 200
 
     except ValueError:
         return jsonify({"error": "Plataforma inválida."}), 400
@@ -79,30 +135,29 @@ def filter_by_platform(platform):
 @catalog_bp.route("", methods=["POST"])
 def register_game():
     try:
-        data = request.get_json()
-
-        if not data:
-            raise ValidationError("Dados do jogo não informados.")
-
-        user = get_current_user()
+        data = get_request_data()
+        user = require_authenticated_user()
 
         game = Game(
             name=data.get("name"),
             description=data.get("description"),
             developer=data.get("developer"),
-            release_date=data.get("release_date"),
+            release_date=parse_release_date(data.get("release_date")),
             cover_url=data.get("cover_url"),
         )
 
         for genre in data.get("genres", []):
-            game.add_genre(Genre(genre.upper()))
+            game.add_genre(Genre(genre.lower()))
 
         for platform in data.get("platforms", []):
-            game.add_platform(Platform(platform.upper()))
+            game.add_platform(Platform(platform.lower()))
 
         saved_game = get_catalog_service().register_game(user, game)
 
         return jsonify(serialize_game(saved_game)), 201
+
+    except AuthenticationError as error:
+        return jsonify({"error": str(error)}), 401
 
     except ValidationError as error:
         return jsonify({"error": str(error)}), 400
@@ -119,30 +174,29 @@ def register_game():
 @catalog_bp.route("/<int:game_id>", methods=["PUT"])
 def update_game(game_id):
     try:
-        data = request.get_json()
-
-        if not data:
-            raise ValidationError("Dados do jogo não informados.")
-
-        user = get_current_user()
+        data = get_request_data()
+        user = require_authenticated_user()
 
         game = Game(
             name=data.get("name"),
             description=data.get("description"),
             developer=data.get("developer"),
-            release_date=data.get("release_date"),
+            release_date=parse_release_date(data.get("release_date")),
             cover_url=data.get("cover_url"),
         )
 
         for genre in data.get("genres", []):
-            game.add_genre(Genre(genre.upper()))
+            game.add_genre(Genre(genre.lower()))
 
         for platform in data.get("platforms", []):
-            game.add_platform(Platform(platform.upper()))
+            game.add_platform(Platform(platform.lower()))
 
         updated = get_catalog_service().update_game(user, game_id, game)
 
         return jsonify(serialize_game(updated)), 200
+
+    except AuthenticationError as error:
+        return jsonify({"error": str(error)}), 401
 
     except NotFoundError as error:
         return jsonify({"error": str(error)}), 404
@@ -162,14 +216,22 @@ def update_game(game_id):
 @catalog_bp.route("/<int:game_id>", methods=["DELETE"])
 def remove_game(game_id):
     try:
-        user = get_current_user()
+        user = require_authenticated_user()
 
         get_catalog_service().remove_game(user, game_id)
 
-        return jsonify({"message": "Jogo removido com sucesso."}), 200
+        return jsonify({
+            "message": "Jogo removido com sucesso."
+        }), 200
+
+    except AuthenticationError as error:
+        return jsonify({"error": str(error)}), 401
 
     except NotFoundError as error:
         return jsonify({"error": str(error)}), 404
 
     except PermissionError as error:
         return jsonify({"error": str(error)}), 403
+
+    except ValidationError as error:
+        return jsonify({"error": str(error)}), 400

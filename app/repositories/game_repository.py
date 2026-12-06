@@ -1,12 +1,13 @@
 from app.repositories.repository import Repository
 from app.persistence.database import db
-from app.persistence.models import GameModel, GameGenreModel, GamePlatformModel
+from app.persistence.models import (GameModel, GameGenreModel, GamePlatformModel, LibraryItemModel, ReviewModel,)
 from app.domain.entities.game import Game
 from app.domain.enums.genre import Genre
 from app.domain.enums.platform import Platform
+from app.domain.exceptions.domain_exceptions import (NotFoundError, ValidationError,)
 
 class GameRepository(Repository):
-    #esponsável pela persistência e consulta de jogos
+    #responsavel pela persistência e consulta de jogos
 
     def save(self, entity: Game) -> Game:
         game_model = None
@@ -63,9 +64,9 @@ class GameRepository(Repository):
 
     def search_by_name(self, name: str) -> list[Game]:
         game_models = db.session.scalars(
-            db.select(GameModel).where(
-                GameModel.name.ilike(f"%{name.strip()}%")
-            ).order_by(GameModel.name)
+            db.select(GameModel)
+            .where(GameModel.name.ilike(f"%{name.strip()}%"))
+            .order_by(GameModel.name)
         ).all()
 
         return [
@@ -103,9 +104,27 @@ class GameRepository(Repository):
         game_model = db.session.get(GameModel, entity.id)
 
         if game_model is None:
-            return
+            raise NotFoundError("Jogo não encontrado.")
 
         try:
+            has_library_items = db.session.scalar(
+                db.select(LibraryItemModel.id)
+                .where(LibraryItemModel.game_id == entity.id)
+                .limit(1)
+            )
+
+            has_reviews = db.session.scalar(
+                db.select(ReviewModel.id)
+                .where(ReviewModel.game_id == entity.id)
+                .limit(1)
+            )
+
+            if has_library_items or has_reviews:
+                raise ValidationError(
+                    "Não é possível excluir um jogo que possui "
+                    "registros nas bibliotecas ou avaliações."
+                )
+
             db.session.delete(game_model)
             db.session.commit()
 
@@ -115,14 +134,14 @@ class GameRepository(Repository):
 
     @staticmethod
     def _to_domain(game_model: GameModel) -> Game:
-        #converte um modelo orm em entidade de domínio
+        # converte um modelo ORM em entidade de domínio
 
         game = Game(
             name=game_model.name,
             description=game_model.description or "",
             developer=game_model.developer,
             release_date=game_model.release_date,
-            cover_url=game_model.cover_url
+            cover_url=game_model.cover_url,
         )
 
         game.id = game_model.id
