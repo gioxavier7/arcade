@@ -7,6 +7,7 @@ from app.persistence.database import db
 def app():
     application = create_app({
         "TESTING": True,
+        "SECRET_KEY": "test-secret",
         "SQLALCHEMY_DATABASE_URI": "sqlite://",
         "SQLALCHEMY_TRACK_MODIFICATIONS": False
     })

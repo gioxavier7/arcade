@@ -12,6 +12,7 @@ from app.repositories.game_repository import GameRepository
 def client():
     app = create_app({
         "TESTING": True,
+        "SECRET_KEY": "test-secret",
         "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
     })
 

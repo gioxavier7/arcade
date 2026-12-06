@@ -1,4 +1,5 @@
 from flask import Blueprint, request, jsonify, session
+from flask_wtf.csrf import generate_csrf
 from app.services.auth_service import AuthService
 from app.repositories.user_repository import UserRepository
 from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, AuthenticationError,)
@@ -17,13 +18,17 @@ def serialize_user(user):
         "user_type": user.__class__.__name__,
     }
 
+@auth_bp.route("/csrf-token", methods=["GET"])
+def get_csrf_token():
+    return jsonify({"csrf_token": generate_csrf()}), 200
+
 @auth_bp.route("/register", methods=["POST"])
 def register():
     try:
         data = request.get_json()
 
-        if not data:
-            raise ValidationError("Dados não informados.")
+        if not isinstance(data, dict):
+            raise ValidationError("Dados não informados ou inválidos.")
 
         user = get_auth_service().register(
             name=data.get("name"),
@@ -44,19 +49,22 @@ def login():
     try:
         data = request.get_json()
 
-        if not data:
-            raise ValidationError("Dados não informados.")
+        if not isinstance(data, dict):
+            raise ValidationError("Dados não informados ou inválidos.")
 
         user = get_auth_service().authenticate(
             email=data.get("email"),
             password=data.get("password"),
         )
 
+        # evita reutilizar uma sessão anterior
+        session.clear()
         session["user_id"] = user.id
 
         return jsonify({
             "message": "Login realizado com sucesso.",
             "user": serialize_user(user),
+            "csrf_token": generate_csrf(),
         }), 200
 
     except AuthenticationError as error:
@@ -84,4 +92,7 @@ def current_user():
 def logout():
     session.clear()
 
-    return jsonify({"message": "Logout realizado com sucesso."}), 200
+    return jsonify({
+        "message": "Logout realizado com sucesso.",
+        "csrf_token": generate_csrf(),
+    }), 200
