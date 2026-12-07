@@ -3,7 +3,7 @@ from app.domain.entities.game import Game
 from app.domain.entities.user import User
 from app.domain.enums.genre import Genre
 from app.domain.enums.platform import Platform
-from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError, PermissionError,)
+from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError, PermissionError, ServiceUnavailableError,)
 from app.integrations.rawg.rawg_client import RawgClient
 from app.integrations.rawg.rawg_mapper import RawgMapper
 
@@ -21,7 +21,12 @@ class CatalogService:
 
     def _get_rawg_client(self) -> RawgClient:
         if self.rawg_client is None:
-            self.rawg_client = RawgClient()
+            try:
+                self.rawg_client = RawgClient()
+            except ValueError as error:
+                raise ServiceUnavailableError(
+                    "A integração com a RAWG não está configurada."
+                ) from error
 
         return self.rawg_client
 
@@ -119,7 +124,15 @@ class CatalogService:
 
         details = self._get_rawg_client().get_game_details(rawg_id)
 
-        game = RawgMapper.to_game(details)
+        try:
+            game = RawgMapper.to_game(details)
+        except ValueError as error:
+            #dados incompletos na RAWG (sem desenvolvedora ou data, por exemplo)
+            reason = str(error)
+            raise ValidationError(
+                "Não foi possível importar este jogo: "
+                f"{reason[:1].lower()}{reason[1:]}"
+            ) from error
 
         return self.register_game(user, game)
 

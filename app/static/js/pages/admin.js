@@ -231,7 +231,7 @@ function payloadFromForm() {
     developer: f.developer.value.trim(),
     release_date: f.release_date.value,
     cover_url: f.cover_url.value.trim() || null,
-    description: f.description.value.trim(), // sempre texto: a API não aceita ausência
+    description: f.description.value.trim(),
     genres: checked("genres"),
     platforms: checked("platforms"),
   };
@@ -281,20 +281,6 @@ function isInCatalog(name) {
   return games.some((game) => normalize(game.name).trim() === key);
 }
 
-function importErrorMessage(error) {
-  if (error.status >= 500 && error.status !== 502) {
-    return "O servidor não conseguiu importar este jogo. Isso acontece quando a RAWG não informa desenvolvedora ou data de lançamento. Tente outro resultado ou cadastre manualmente.";
-  }
-  return error.message;
-}
-
-function searchErrorMessage(error) {
-  if (error.status >= 500 && error.status !== 502) {
-    return "A busca na RAWG falhou no servidor. Verifique se a variável RAWG_API_KEY está configurada.";
-  }
-  return error.message;
-}
-
 function importRow(result) {
   const already = isInCatalog(result.name);
   const button = el("button", { type: "button", class: `btn ${already ? "btn--secondary" : "btn--primary"}`, disabled: already }, already ? "Já no catálogo" : "Importar");
@@ -320,7 +306,7 @@ function importRow(result) {
     } catch (error) {
       if (handleAuthError(error)) return;
       if (error.status === 409) settle("Já no catálogo");
-      status.textContent = importErrorMessage(error);
+      status.textContent = error.message;
       status.classList.add("is-error");
     }
   });
@@ -374,7 +360,7 @@ async function searchRawg(event) {
     );
   } catch (error) {
     if (handleAuthError(error)) return;
-    render(dom.importResults, errorState({ title: "Não foi possível buscar na RAWG", text: searchErrorMessage(error) }));
+    render(dom.importResults, errorState({ title: "Não foi possível buscar na RAWG", text: error.message }));
   }
 }
 

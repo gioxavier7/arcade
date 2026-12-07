@@ -1,8 +1,8 @@
-from flask import Blueprint, request, jsonify, session
+from flask import Blueprint, request, jsonify
 from app.services.library_service import LibraryService
 from app.repositories.library_repository import LibraryRepository
 from app.repositories.game_repository import GameRepository
-from app.repositories.user_repository import UserRepository
+from app.routes.session_user import get_current_user
 from app.domain.enums.game_status import GameStatus
 from app.domain.exceptions.domain_exceptions import (ValidationError, NotFoundError, PermissionError,)
 
@@ -17,14 +17,6 @@ def get_library_service():
         LibraryRepository(),
         GameRepository(),
     )
-
-def get_current_user():
-    user_id = session.get("user_id")
-
-    if user_id is None:
-        return None
-
-    return UserRepository().find_by_id(user_id)
 
 def serialize_item(item):
     return {

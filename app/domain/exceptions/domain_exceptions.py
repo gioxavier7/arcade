@@ -20,3 +20,8 @@ class PermissionError(ArcadiaError):
 
 class AuthenticationError(ArcadiaError):
     pass
+
+
+class ServiceUnavailableError(ArcadiaError):
+    # um serviço externo necessário
+    pass

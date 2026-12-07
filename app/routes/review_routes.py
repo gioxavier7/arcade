@@ -1,8 +1,8 @@
-from flask import Blueprint, request, jsonify, session
+from flask import Blueprint, request, jsonify
 from app.services.review_service import ReviewService
 from app.repositories.review_repository import ReviewRepository
 from app.repositories.game_repository import GameRepository
-from app.repositories.user_repository import UserRepository
+from app.routes.session_user import get_current_user
 from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError, PermissionError,)
 
 review_bp = Blueprint(
@@ -16,14 +16,6 @@ def get_review_service():
         ReviewRepository(),
         GameRepository(),
     )
-
-def get_current_user():
-    user_id = session.get("user_id")
-
-    if user_id is None:
-        return None
-
-    return UserRepository().find_by_id(user_id)
 
 def serialize_review(review):
     return {

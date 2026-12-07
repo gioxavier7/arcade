@@ -1,13 +1,13 @@
 from datetime import date
-from flask import Blueprint, request, jsonify, session
+from flask import Blueprint, request, jsonify
 from werkzeug.exceptions import BadRequest
 from app.services.catalog_service import CatalogService
 from app.repositories.game_repository import GameRepository
-from app.repositories.user_repository import UserRepository
+from app.routes.session_user import get_current_user
 from app.domain.entities.game import Game
 from app.domain.enums.genre import Genre
 from app.domain.enums.platform import Platform
-from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError, PermissionError, AuthenticationError,)
+from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError, PermissionError, AuthenticationError, ServiceUnavailableError,)
 
 catalog_bp = Blueprint("catalog", __name__, url_prefix="/api/games")
 
@@ -50,19 +50,47 @@ def parse_release_date(value):
     except ValueError as error:
         raise ValidationError("Data de lançamento inválida.") from error
 
-def get_current_user():
-    user_id = session.get("user_id")
+def optional_text(data, field, label):
+    value = data.get(field)
 
-    if not user_id:
+    if value is None:
         return None
 
-    user = UserRepository().find_by_id(user_id)
+    if not isinstance(value, str):
+        raise ValidationError(f"{label} deve ser um texto.")
 
-    if not user or not user.is_active:
-        session.clear()
-        return None
+    return value
 
-    return user
+def text_list(data, field, label):
+    values = data.get(field, [])
+
+    if values is None:
+        return []
+
+    if not isinstance(values, list) or not all(
+        isinstance(value, str) for value in values
+    ):
+        raise ValidationError(f"{label} devem ser uma lista de textos.")
+
+    return values
+
+def build_game(data):
+    # monta o Game de POST/PUT validando os tipos antes do domínio
+    game = Game(
+        name=optional_text(data, "name", "O nome"),
+        description=optional_text(data, "description", "A descrição") or "",
+        developer=optional_text(data, "developer", "A desenvolvedora"),
+        release_date=parse_release_date(data.get("release_date")),
+        cover_url=optional_text(data, "cover_url", "A URL da capa"),
+    )
+
+    for genre in text_list(data, "genres", "Os gêneros"):
+        game.add_genre(Genre(genre.lower()))
+
+    for platform in text_list(data, "platforms", "As plataformas"):
+        game.add_platform(Platform(platform.lower()))
+
+    return game
 
 def require_authenticated_user():
     user = get_current_user()
@@ -131,6 +159,9 @@ def search_external_games():
     except ValidationError as error:
         return jsonify({"error": str(error)}), 400
 
+    except ServiceUnavailableError as error:
+        return jsonify({"error": str(error)}), 503
+
     except RuntimeError:
         return jsonify({
             "error": "Não foi possível consultar a API RAWG."
@@ -165,6 +196,9 @@ def import_external_game(rawg_id):
 
     except DuplicateError as error:
         return jsonify({"error": str(error)}), 409
+
+    except ServiceUnavailableError as error:
+        return jsonify({"error": str(error)}), 503
 
     except RuntimeError:
         return jsonify({
@@ -205,19 +239,7 @@ def register_game():
         data = get_request_data()
         user = require_authenticated_user()
 
-        game = Game(
-            name=data.get("name"),
-            description=data.get("description"),
-            developer=data.get("developer"),
-            release_date=parse_release_date(data.get("release_date")),
-            cover_url=data.get("cover_url"),
-        )
-
-        for genre in data.get("genres", []):
-            game.add_genre(Genre(genre.lower()))
-
-        for platform in data.get("platforms", []):
-            game.add_platform(Platform(platform.lower()))
+        game = build_game(data)
 
         saved_game = get_catalog_service().register_game(user, game)
 
@@ -246,19 +268,7 @@ def update_game(game_id):
         data = get_request_data()
         user = require_authenticated_user()
 
-        game = Game(
-            name=data.get("name"),
-            description=data.get("description"),
-            developer=data.get("developer"),
-            release_date=parse_release_date(data.get("release_date")),
-            cover_url=data.get("cover_url"),
-        )
-
-        for genre in data.get("genres", []):
-            game.add_genre(Genre(genre.lower()))
-
-        for platform in data.get("platforms", []):
-            game.add_platform(Platform(platform.lower()))
+        game = build_game(data)
 
         updated = get_catalog_service().update_game(
             user,
