@@ -1,9 +1,11 @@
 from flask import Flask, jsonify
 from flask_wtf.csrf import CSRFProtect, CSRFError
+from flask_migrate import Migrate
 from app.config import Config
 from app.persistence.database import db
 
 csrf = CSRFProtect()
+migrate = Migrate()
 
 def create_app(test_config=None):
     app = Flask(__name__)
@@ -19,7 +21,6 @@ def create_app(test_config=None):
             "Defina a variável de ambiente SECRET_KEY."
         )
 
-    # testes 
     if (
         app.config.get("TESTING")
         and not (test_config or {}).get("WTF_CSRF_ENABLED", False)
@@ -27,6 +28,7 @@ def create_app(test_config=None):
         app.config["WTF_CSRF_ENABLED"] = False
 
     db.init_app(app)
+    migrate.init_app(app, db)
     csrf.init_app(app)
 
     @app.errorhandler(CSRFError)
@@ -36,10 +38,6 @@ def create_app(test_config=None):
         }), 400
 
     from app.persistence import models
-
-    with app.app_context():
-        db.create_all()
-
     from app.routes.catalog_routes import catalog_bp
     from app.routes.auth_routes import auth_bp
     from app.routes.library_routes import library_bp

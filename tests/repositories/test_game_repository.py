@@ -121,6 +121,24 @@ def test_update_game(game_repository):
 
     assert len(game_repository.list_all()) == 1
 
+def test_update_game_relationships(game_repository):
+    game = create_game()
+    game.add_genre(Genre.RPG)
+    game.add_platform(Platform.PC)
+    game_repository.save(game)
+
+    game.add_genre(Genre.ACTION)
+    game.add_platform(Platform.PLAYSTATION_5)
+    game_repository.save(game)
+
+    updated_game = game_repository.find_by_id(game.id)
+
+    assert set(updated_game.genres) == {Genre.RPG, Genre.ACTION}
+    assert set(updated_game.platforms) == {
+        Platform.PC,
+        Platform.PLAYSTATION_5
+    }
+
 def test_delete_game(game_repository):
     game = create_game()
     game.add_genre(Genre.INDIE)

@@ -25,13 +25,23 @@ class GameRepository(Repository):
         game_model.release_date = entity.release_date
         game_model.cover_url = entity.cover_url
 
+        existing_genres = {
+            item.genre: item
+            for item in game_model.genres
+        }
         game_model.genres = [
-            GameGenreModel(genre=genre.value)
+            existing_genres.get(genre.value)
+            or GameGenreModel(genre=genre.value)
             for genre in entity.genres
         ]
 
+        existing_platforms = {
+            item.platform: item
+            for item in game_model.platforms
+        }
         game_model.platforms = [
-            GamePlatformModel(platform=platform.value)
+            existing_platforms.get(platform.value)
+            or GamePlatformModel(platform=platform.value)
             for platform in entity.platforms
         ]
 
