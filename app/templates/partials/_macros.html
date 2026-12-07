@@ -1,0 +1,21 @@
+{# Componentes Jinja reutilizáveis #}
+
+{% macro page_header(title, subtitle=none) -%}
+<header class="page-header">
+  <h1>{{ title }}</h1>
+  {% if subtitle %}<p>{{ subtitle }}</p>{% endif %}
+</header>
+{%- endmacro %}
+
+{% macro empty_state(title, text=none, action_url=none, action_label=none) -%}
+<div class="state">
+  <svg class="state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+  <p class="state__title">{{ title }}</p>
+  {% if text %}<p class="state__text">{{ text }}</p>{% endif %}
+  {% if action_url %}<a class="btn btn--primary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro coming_next() -%}
+{{ empty_state("Página em desenvolvimento", "Esta seção será conectada à API na próxima etapa.", url_for('pages.catalog'), "Ir para o catálogo") }}
+{%- endmacro %}

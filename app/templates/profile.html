@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Perfil{% endblock %}
+{% block page_id %}profile{% endblock %}
+
+{% block content %}
+<div class="container profile" id="profile">
+  <header class="profile-head" id="profile-head" aria-busy="true">
+    <div class="skeleton" style="width:64px;height:64px;border-radius:50%"></div>
+    <div style="flex:1">
+      <div class="skeleton" style="height:2rem;width:min(320px,70%)"></div>
+      <div class="skeleton skeleton--line is-short"></div>
+    </div>
+  </header>
+
+  <section class="profile-section" aria-labelledby="summary-title">
+    <h2 id="summary-title" class="visually-hidden">Resumo</h2>
+    <dl class="stat-tiles" id="profile-stats">
+      {% for label in ["Jogos na biblioteca", "Horas jogadas", "Avaliações publicadas", "Média das suas notas"] %}
+      <div class="stat-tile">
+        <dt>{{ label }}</dt>
+        <dd><span class="skeleton" style="display:inline-block;width:3rem;height:2rem"></span></dd>
+      </div>
+      {% endfor %}
+    </dl>
+  </section>
+
+  <section class="profile-section panel" aria-labelledby="status-title">
+    <div class="section__head">
+      <div>
+        <h2 id="status-title">Biblioteca por status</h2>
+      </div>
+      <a href="{{ url_for('pages.library') }}">Abrir biblioteca</a>
+    </div>
+    <div id="profile-status"></div>
+  </section>
+
+  <section class="profile-section" aria-labelledby="playing-title">
+    <div class="section__head">
+      <h2 id="playing-title">Jogando agora</h2>
+      <a href="{{ url_for('pages.library', status='playing') }}">Ver todos</a>
+    </div>
+    <div id="profile-playing"></div>
+  </section>
+
+  <section class="profile-section" aria-labelledby="my-reviews-title">
+    <div class="section__head">
+      <h2 id="my-reviews-title">Suas avaliações</h2>
+    </div>
+    <div id="profile-reviews"></div>
+  </section>
+</div>
+{% endblock %}

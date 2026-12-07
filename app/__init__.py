@@ -42,10 +42,12 @@ def create_app(test_config=None):
     from app.routes.auth_routes import auth_bp
     from app.routes.library_routes import library_bp
     from app.routes.review_routes import review_bp
+    from app.routes.page_routes import pages_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(catalog_bp)
     app.register_blueprint(library_bp)
     app.register_blueprint(review_bp)
+    app.register_blueprint(pages_bp)
 
     return app

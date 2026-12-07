@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "partials/_form_fields.html" import field %}
+{% block title %}Administração do catálogo{% endblock %}
+{% block page_id %}admin{% endblock %}
+
+{% block content %}
+<div class="container">
+  <header class="admin-head">
+    <div>
+      <h1>Administração do catálogo</h1>
+      <p class="admin-head__text">Cadastre, edite e remova jogos, ou importe da RAWG.</p>
+    </div>
+    <button class="btn btn--primary" type="button" id="new-game">Cadastrar jogo</button>
+  </header>
+
+  <div class="tabs admin-tabs" role="tablist" aria-label="Seções da administração">
+    <button class="tab" type="button" role="tab" id="tab-games" aria-controls="panel-games" aria-selected="true">
+      Jogos cadastrados <span class="tab__count" id="games-total"></span>
+    </button>
+    <button class="tab" type="button" role="tab" id="tab-import" aria-controls="panel-import" aria-selected="false" tabindex="-1">
+      Importar da RAWG
+    </button>
+  </div>
+
+  {# ---------- Jogos cadastrados ---------- #}
+  <section id="panel-games" role="tabpanel" aria-labelledby="tab-games" class="admin-panel">
+    <div class="admin-panel__toolbar">
+      <div class="filters__search">
+        <label class="visually-hidden" for="admin-filter">Filtrar por nome ou desenvolvedora</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"/></svg>
+        <input class="input" id="admin-filter" type="search" placeholder="Filtrar por nome ou desenvolvedora" autocomplete="off">
+      </div>
+    </div>
+    <div id="admin-games" aria-live="polite"></div>
+  </section>
+
+  {# ---------- Importação RAWG ---------- #}
+  <section id="panel-import" role="tabpanel" aria-labelledby="tab-import" class="admin-panel" hidden>
+    <form class="admin-import" id="import-form" role="search" novalidate>
+      <div class="field">
+        <label class="label" for="import-q">Buscar jogo na RAWG</label>
+        <div class="manage__inline">
+          <input class="input" id="import-q" name="q" type="search" placeholder="Ex.: Hollow Knight" autocomplete="off" required aria-describedby="import-q-error">
+          <button class="btn btn--primary" type="submit">Buscar</button>
+        </div>
+        <p class="field-error" id="import-q-error"></p>
+      </div>
+    </form>
+    <div id="import-results" aria-live="polite"></div>
+  </section>
+</div>
+
+{# ---------- Formulário de cadastro/edição ---------- #}
+<dialog class="modal modal--form" id="game-dialog" aria-labelledby="game-dialog-title">
+  <form id="game-form" novalidate>
+    <div class="modal__head">
+      <h2 class="modal__title" id="game-dialog-title">Cadastrar jogo</h2>
+      <button type="button" class="btn btn--ghost" data-close aria-label="Fechar">×</button>
+    </div>
+
+    <div class="modal__body game-form">
+      <div class="alert alert--error" id="game-form-alert" role="alert" hidden></div>
+
+      {{ field("game-name", "Nome", name="name", maxlength=120) }}
+      {{ field("game-developer", "Desenvolvedora", name="developer", maxlength=120) }}
+
+      <div class="game-form__row">
+        {{ field("game-release", "Data de lançamento", type="date", name="release_date") }}
+        {{ field("game-cover", "URL da capa", type="text", name="cover_url", required=false, maxlength=500, hint="Opcional. Endereço de uma imagem (https://…).") }}
+      </div>
+
+      <div class="field">
+        <label class="label" for="game-description">Descrição</label>
+        <textarea class="textarea" id="game-description" name="description" rows="5"></textarea>
+      </div>
+
+      <fieldset class="check-group">
+        <legend class="label">Gêneros</legend>
+        <div class="check-group__options">
+          {% for option in enums.genres %}
+          <label class="check-chip"><input type="checkbox" name="genres" value="{{ option.value }}"><span>{{ option.label }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset class="check-group">
+        <legend class="label">Plataformas</legend>
+        <div class="check-group__options">
+          {% for option in enums.platforms %}
+          <label class="check-chip"><input type="checkbox" name="platforms" value="{{ option.value }}"><span>{{ option.label }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="modal__foot">
+      <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+      <button type="submit" class="btn btn--primary" id="game-submit">Cadastrar jogo</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

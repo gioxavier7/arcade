@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="{% block description %}Arcadia: descubra jogos, organize sua biblioteca e avalie o que você jogou.{% endblock %}">
+  <meta name="theme-color" content="#0c0e16">
+  <title>{% block title %}{% endblock %}{% if self.title() %} | {% endif %}Arcadia</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+<body data-page="{% block page_id %}{% endblock %}" data-authenticated="{{ 'true' if current_user else 'false' }}" data-user-id="{{ current_user.id if current_user else '' }}" data-is-admin="{{ 'true' if is_admin else 'false' }}">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  {% include "partials/_navbar.html" %}
+
+  <main id="conteudo" class="page {% block main_class %}{% endblock %}" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/_footer.html" %}
+
+  <div id="toasts" class="toast-region" aria-live="polite"></div>
+
+  <script type="application/json" id="arcadia-enums">{{ enums | tojson }}</script>
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% set nav_items = [
+  ("pages.home", "Início", true),
+  ("pages.catalog", "Catálogo", true),
+  ("pages.library", "Minha biblioteca", current_user is not none),
+  ("pages.profile", "Perfil", current_user is not none),
+  ("pages.admin", "Administração", is_admin),
+] %}
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="brand" href="{{ url_for('pages.home') }}">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="30" height="30">
+      Arcadia
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+
+    <nav id="main-nav" class="nav" aria-label="Principal">
+      <ul class="nav__links" role="list">
+        {% for endpoint, label, visible in nav_items if visible %}
+        <li>
+          <a class="nav__link" href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+
+      {% if request.endpoint != 'pages.catalog' %}
+      <form class="nav__search" action="{{ url_for('pages.catalog') }}" method="get" role="search">
+        <label class="visually-hidden" for="nav-search">Buscar jogos</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"/></svg>
+        <input id="nav-search" class="input" type="search" name="q" placeholder="Buscar jogos" autocomplete="off">
+      </form>
+      {% else %}
+      <div class="nav__spacer"></div>
+      {% endif %}
+
+      <div class="nav__account">
+        {% if current_user %}
+          <a class="nav__user" href="{{ url_for('pages.profile') }}">
+            <span class="avatar" aria-hidden="true">{{ current_user.name[:1] | upper }}</span>
+            <span>{{ current_user.name.split(' ')[0] }}</span>
+          </a>
+          <button class="btn btn--ghost" type="button" data-action="logout">Sair</button>
+        {% else %}
+          <a class="btn btn--ghost" href="{{ url_for('pages.login') }}">Entrar</a>
+          <a class="btn btn--primary" href="{{ url_for('pages.register') }}">Criar conta</a>
+        {% endif %}
+      </div>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Catálogo{% endblock %}
+{% block page_id %}catalog{% endblock %}
+
+{% block content %}
+<div class="container">
+  <header class="catalog-head">
+    <div>
+      <h1 id="catalog-title" tabindex="-1">Catálogo</h1>
+      <p class="catalog-head__count" id="catalog-count" aria-live="polite">Carregando jogos…</p>
+    </div>
+  </header>
+
+  <form class="filters" id="catalog-filters" role="search" novalidate>
+    <div class="filters__row">
+      <div class="filters__search">
+        <label class="visually-hidden" for="filter-q">Buscar pelo nome</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"/></svg>
+        <input class="input" id="filter-q" name="q" type="search" placeholder="Buscar pelo nome" autocomplete="off">
+      </div>
+
+      <div class="filters__select">
+        <label class="visually-hidden" for="filter-platform">Plataforma</label>
+        <select class="select" id="filter-platform" name="platform">
+          <option value="">Todas as plataformas</option>
+          {% for option in enums.platforms %}
+          <option value="{{ option.value }}">{{ option.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="filters__select">
+        <label class="visually-hidden" for="filter-sort">Ordenar por</label>
+        <select class="select" id="filter-sort" name="sort">
+          <option value="name">Nome (A–Z)</option>
+          <option value="recent">Adicionados recentemente</option>
+          <option value="release">Lançamento mais recente</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filters__genres" role="group" aria-label="Gênero">
+      <button class="chip" type="button" data-genre="" aria-pressed="true">Todos</button>
+      {% for option in enums.genres %}
+      <button class="chip" type="button" data-genre="{{ option.value }}" aria-pressed="false">{{ option.label }}</button>
+      {% endfor %}
+    </div>
+  </form>
+
+  <div id="catalog-results" class="catalog-results"></div>
+  <nav id="catalog-pagination" class="pagination" aria-label="Paginação do catálogo" hidden></nav>
+</div>
+{% endblock %}

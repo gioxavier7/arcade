@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block page_id %}home{% endblock %}
+{% block main_class %}page--flush-top{% endblock %}
+
+{% block content %}
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="container home-hero__inner">
+    <div class="home-hero__intro">
+      <h1 id="home-title">Descubra, organize e avalie seus jogos</h1>
+      <p class="home-hero__lead">
+        Explore o catálogo, acompanhe o que você está jogando e veja o que outros jogadores acharam.
+      </p>
+      <div class="home-hero__actions">
+        <a class="btn btn--primary btn--lg" href="{{ url_for('pages.catalog') }}">Explorar o catálogo</a>
+        {% if current_user %}
+        <a class="btn btn--secondary btn--lg" href="{{ url_for('pages.library') }}">Minha biblioteca</a>
+        {% else %}
+        <a class="btn btn--secondary btn--lg" href="{{ url_for('pages.register') }}">Criar conta</a>
+        {% endif %}
+      </div>
+      <p class="home-hero__count" id="home-count" aria-live="polite"></p>
+    </div>
+
+    <div class="home-hero__feature" id="home-feature">
+      <div class="skeleton home-feature__skeleton" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<div class="container home-sections">
+  {% if current_user %}
+  <section class="section" id="home-continue" aria-labelledby="continue-title" hidden>
+    <div class="section__head">
+      <h2 id="continue-title">Continue jogando</h2>
+      <a href="{{ url_for('pages.library', status='playing') }}">Ver na biblioteca</a>
+    </div>
+    <div class="shelf" id="continue-shelf"></div>
+  </section>
+  {% endif %}
+
+  <section class="section" aria-labelledby="recent-title">
+    <div class="section__head">
+      <h2 id="recent-title">Adicionados recentemente</h2>
+      <a href="{{ url_for('pages.catalog', sort='recent') }}">Ver todos</a>
+    </div>
+    <div class="shelf" id="recent-shelf"></div>
+  </section>
+
+  <section class="section" id="home-explore" aria-labelledby="explore-title">
+    <div class="section__head">
+      <h2 id="explore-title">Explore por gênero</h2>
+    </div>
+    <ul class="genre-tiles" id="genre-tiles" role="list"></ul>
+
+    <h3 class="home-subhead" id="platform-title">Por plataforma</h3>
+    <ul class="chip-list" id="platform-chips" role="list" aria-labelledby="platform-title"></ul>
+  </section>
+</div>
+{% endblock %}

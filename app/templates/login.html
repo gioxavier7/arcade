@@ -1,0 +1,20 @@
+{% extends "layouts/auth.html" %}
+{% from "partials/_form_fields.html" import field, password_field %}
+{% block title %}Entrar{% endblock %}
+{% block page_id %}login{% endblock %}
+
+{% block auth_title %}Entrar na sua conta{% endblock %}
+{% block auth_subtitle %}Continue de onde parou na sua biblioteca.{% endblock %}
+
+{% block auth_form %}
+<form id="login-form" class="auth__form" novalidate data-next="{{ next_url or '' }}">
+  {{ field("email", "E-mail", type="email", autocomplete="email", maxlength=150, autofocus=true) }}
+  {{ password_field("password", "Senha", autocomplete="current-password") }}
+  <button class="btn btn--primary btn--lg btn--block" type="submit">Entrar</button>
+</form>
+{% endblock %}
+
+{% block auth_switch %}
+Ainda não tem conta?
+<a href="{{ url_for('pages.register', next=next_url) if next_url else url_for('pages.register') }}">Criar conta</a>
+{% endblock %}

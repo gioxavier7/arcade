@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Detalhes do jogo{% endblock %}
+{% block page_id %}game{% endblock %}
+{% block main_class %}page--flush-top{% endblock %}
+
+{% block content %}
+<div id="game-page" data-game-id="{{ game_id }}">
+  {# Esqueleto exibido enquanto os dados carregam #}
+  <div class="game-hero" aria-busy="true">
+    <div class="container game-hero__inner" role="status">
+      <span class="visually-hidden">Carregando jogo…</span>
+      <div class="skeleton skeleton--cover game-hero__cover"></div>
+      <div class="game-hero__info">
+        <div class="skeleton skeleton--line" style="width: 30%"></div>
+        <div class="skeleton" style="height: 2.6rem; width: 70%; margin-top: 1rem"></div>
+        <div class="skeleton skeleton--line" style="width: 50%"></div>
+        <div class="skeleton" style="height: 44px; width: 220px; margin-top: 2rem"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

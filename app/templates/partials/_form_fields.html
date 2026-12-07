@@ -1,0 +1,31 @@
+{# Campos de formulário reutilizáveis #}
+
+{% macro field(id, label, type="text", name=none, autocomplete=none, required=true, minlength=none, maxlength=none, hint=none, autofocus=false) -%}
+<div class="field">
+  <label class="label" for="{{ id }}">{{ label }}</label>
+  <input class="input" id="{{ id }}" name="{{ name or id }}" type="{{ type }}"
+         {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
+         {%- if required %} required{% endif %}
+         {%- if minlength %} minlength="{{ minlength }}"{% endif %}
+         {%- if maxlength %} maxlength="{{ maxlength }}"{% endif %}
+         {%- if autofocus %} autofocus{% endif %}
+         aria-describedby="{{ id }}-error{% if hint %} {{ id }}-hint{% endif %}">
+  {% if hint %}<p class="hint" id="{{ id }}-hint">{{ hint }}</p>{% endif %}
+  <p class="field-error" id="{{ id }}-error"></p>
+</div>
+{%- endmacro %}
+
+{% macro password_field(id, label, autocomplete, minlength=none, hint=none) -%}
+<div class="field">
+  <label class="label" for="{{ id }}">{{ label }}</label>
+  <div class="password-input">
+    <input class="input" id="{{ id }}" name="{{ id }}" type="password" autocomplete="{{ autocomplete }}" required
+           {%- if minlength %} minlength="{{ minlength }}"{% endif %}
+           aria-describedby="{{ id }}-error{% if hint %} {{ id }}-hint{% endif %}">
+    <button class="password-input__toggle" type="button" data-toggle-password="{{ id }}"
+            aria-controls="{{ id }}" aria-pressed="false">Mostrar</button>
+  </div>
+  {% if hint %}<p class="hint" id="{{ id }}-hint">{{ hint }}</p>{% endif %}
+  <p class="field-error" id="{{ id }}-error"></p>
+</div>
+{%- endmacro %}

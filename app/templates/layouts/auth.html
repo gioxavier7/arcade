@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block main_class %}page--auth{% endblock %}
+{% block content %}
+<div class="container auth">
+  <section class="auth__panel" aria-labelledby="auth-title">
+    <header class="auth__head">
+      <h1 id="auth-title">{% block auth_title %}{% endblock %}</h1>
+      <p>{% block auth_subtitle %}{% endblock %}</p>
+    </header>
+
+    <div class="alert alert--error" id="form-alert" role="alert" hidden></div>
+
+    {% block auth_form %}{% endblock %}
+
+    <p class="auth__switch">{% block auth_switch %}{% endblock %}</p>
+  </section>
+
+  {# Mosaico com capas reais do catálogo; preenchido via JS, oculto se não houver capas #}
+  <aside class="auth__art" id="auth-art" aria-hidden="true" hidden></aside>
+</div>
+{% endblock %}

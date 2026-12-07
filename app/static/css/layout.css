@@ -1,0 +1,259 @@
+/* Estrutura: container, barra superior, rodapé, cabeçalhos de página */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.page {
+  flex: 1;
+  padding-block: var(--s-6) var(--s-8);
+}
+
+.page--flush-top {
+  padding-top: 0;
+}
+
+.section + .section {
+  margin-top: var(--s-8);
+}
+
+.section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+
+.section__head p {
+  color: var(--c-text-muted);
+  margin-top: var(--s-1);
+}
+
+.section__head > a {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.page-header {
+  margin-bottom: var(--s-6);
+}
+
+.page-header p {
+  max-width: 62ch;
+  margin-top: var(--s-3);
+  color: var(--c-text-muted);
+  font-size: var(--fs-md);
+}
+
+/* ---------- Barra superior ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(12, 14, 22, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  height: var(--topbar-h);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--c-text);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand img {
+  width: 30px;
+  height: 30px;
+}
+
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.nav-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Mobile: menu em painel abaixo da barra */
+.nav {
+  position: fixed;
+  inset: var(--topbar-h) 0 auto 0;
+  max-height: calc(100vh - var(--topbar-h));
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--gutter) var(--s-6);
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.nav.is-open {
+  display: flex;
+}
+
+.nav__links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.nav__link {
+  display: block;
+  padding: var(--s-3) var(--s-3);
+  border-radius: var(--r-sm);
+  color: var(--c-text-muted);
+  font-weight: 500;
+}
+
+.nav__link:hover {
+  color: var(--c-text);
+  background: var(--c-raised);
+  text-decoration: none;
+}
+
+.nav__link[aria-current="page"] {
+  color: var(--c-text);
+  background: var(--c-accent-soft);
+}
+
+.nav__search {
+  position: relative;
+}
+
+.nav__search svg {
+  position: absolute;
+  left: var(--s-3);
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--c-text-faint);
+  pointer-events: none;
+}
+
+.nav__search .input {
+  padding-left: 2.4rem;
+}
+
+.nav__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.nav__user {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--c-text);
+  font-weight: 500;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--c-accent-soft);
+  color: var(--c-accent-text);
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  flex-shrink: 0;
+}
+
+@media (min-width: 960px) {
+  .nav-toggle {
+    display: none;
+  }
+
+  .nav {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex: 1;
+    gap: var(--s-5);
+    padding: 0;
+    max-height: none;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+  }
+
+  .nav__links {
+    flex-direction: row;
+    gap: var(--s-1);
+  }
+
+  .nav__link {
+    padding: var(--s-2) var(--s-3);
+  }
+
+  .nav__search {
+    flex: 1;
+    max-width: 340px;
+    margin-left: auto;
+  }
+
+  .nav__account {
+    flex-wrap: nowrap;
+  }
+
+  .nav__spacer {
+    margin-left: auto;
+  }
+}
+
+/* ---------- Rodapé ---------- */
+.footer {
+  border-top: 1px solid var(--c-line);
+  padding-block: var(--s-6);
+  color: var(--c-text-faint);
+  font-size: var(--fs-sm);
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.footer a {
+  color: var(--c-text-muted);
+}

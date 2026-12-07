@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Minha biblioteca{% endblock %}
+{% block page_id %}library{% endblock %}
+
+{% block content %}
+<div class="container">
+  <header class="library-head">
+    <div>
+      <h1>Minha biblioteca</h1>
+      <p class="library-head__text">Acompanhe o que você quer jogar, está jogando e já terminou.</p>
+    </div>
+    <dl class="library-stats" id="library-stats" aria-live="polite">
+      <div class="library-stats__item">
+        <dt>Jogos</dt>
+        <dd><span class="skeleton" style="display:inline-block;width:2.5rem;height:1.6rem"></span></dd>
+      </div>
+      <div class="library-stats__item">
+        <dt>Horas jogadas</dt>
+        <dd><span class="skeleton" style="display:inline-block;width:3.5rem;height:1.6rem"></span></dd>
+      </div>
+    </dl>
+  </header>
+
+  <div class="library-toolbar">
+    <div class="tabs" role="tablist" aria-label="Filtrar por status" id="library-tabs">
+      <button class="tab" type="button" role="tab" id="tab-all" data-status="" aria-selected="true" aria-controls="library-panel">
+        Todos <span class="tab__count" data-count=""></span>
+      </button>
+      {% for option in enums.statuses %}
+      <button class="tab" type="button" role="tab" id="tab-{{ option.value }}" data-status="{{ option.value }}" aria-selected="false" aria-controls="library-panel" tabindex="-1">
+        {{ option.label }} <span class="tab__count" data-count="{{ option.value }}"></span>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="library-toolbar__sort">
+      <label class="visually-hidden" for="library-sort">Ordenar por</label>
+      <select class="select" id="library-sort">
+        <option value="added">Adicionados recentemente</option>
+        <option value="name">Nome (A–Z)</option>
+        <option value="hours">Mais horas jogadas</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="library-panel" role="tabpanel" aria-labelledby="tab-all" class="library-panel"></div>
+</div>
+{% endblock %}

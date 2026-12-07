@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import empty_state %}
+{% block title %}Página não encontrada{% endblock %}
+{% block content %}
+<div class="container">
+  {{ empty_state("Página não encontrada", "O endereço pode estar errado ou o conteúdo foi removido.", url_for('pages.home'), "Voltar ao início") }}
+</div>
+{% endblock %}
