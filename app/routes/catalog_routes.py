@@ -34,7 +34,9 @@ def get_request_data():
         raise ValidationError("JSON inválido.") from error
 
     if not isinstance(data, dict):
-        raise ValidationError("Os dados devem ser enviados em formato JSON.")
+        raise ValidationError(
+            "Os dados devem ser enviados em formato JSON."
+        )
 
     return data
 
@@ -104,6 +106,71 @@ def search_games():
     except ValidationError as error:
         return jsonify({"error": str(error)}), 400
 
+@catalog_bp.route("/external/search", methods=["GET"])
+def search_external_games():
+    try:
+        user = require_authenticated_user()
+        query = request.args.get("q", "")
+
+        games = get_catalog_service().search_external_games(
+            user,
+            query
+        )
+
+        return jsonify({
+            "results": games,
+            "count": len(games),
+        }), 200
+
+    except AuthenticationError as error:
+        return jsonify({"error": str(error)}), 401
+
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
+
+    except ValidationError as error:
+        return jsonify({"error": str(error)}), 400
+
+    except RuntimeError:
+        return jsonify({
+            "error": "Não foi possível consultar a API RAWG."
+        }), 502
+
+@catalog_bp.route(
+    "/external/import/<int:rawg_id>",
+    methods=["POST"]
+)
+def import_external_game(rawg_id):
+    try:
+        user = require_authenticated_user()
+
+        game = get_catalog_service().import_external_game(
+            user,
+            rawg_id
+        )
+
+        return jsonify({
+            "message": "Jogo importado com sucesso.",
+            "game": serialize_game(game),
+        }), 201
+
+    except AuthenticationError as error:
+        return jsonify({"error": str(error)}), 401
+
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
+
+    except ValidationError as error:
+        return jsonify({"error": str(error)}), 400
+
+    except DuplicateError as error:
+        return jsonify({"error": str(error)}), 409
+
+    except RuntimeError:
+        return jsonify({
+            "error": "Não foi possível consultar ou importar o jogo da RAWG."
+        }), 502
+
 @catalog_bp.route("/genre/<genre>", methods=["GET"])
 def filter_by_genre(genre):
     try:
@@ -169,7 +236,9 @@ def register_game():
         return jsonify({"error": str(error)}), 403
 
     except ValueError:
-        return jsonify({"error": "Gênero ou plataforma inválidos."}), 400
+        return jsonify({
+            "error": "Gênero ou plataforma inválidos."
+        }), 400
 
 @catalog_bp.route("/<int:game_id>", methods=["PUT"])
 def update_game(game_id):
@@ -191,7 +260,11 @@ def update_game(game_id):
         for platform in data.get("platforms", []):
             game.add_platform(Platform(platform.lower()))
 
-        updated = get_catalog_service().update_game(user, game_id, game)
+        updated = get_catalog_service().update_game(
+            user,
+            game_id,
+            game
+        )
 
         return jsonify(serialize_game(updated)), 200
 
@@ -211,7 +284,9 @@ def update_game(game_id):
         return jsonify({"error": str(error)}), 400
 
     except ValueError:
-        return jsonify({"error": "Gênero ou plataforma inválidos."}), 400
+        return jsonify({
+            "error": "Gênero ou plataforma inválidos."
+        }), 400
 
 @catalog_bp.route("/<int:game_id>", methods=["DELETE"])
 def remove_game(game_id):

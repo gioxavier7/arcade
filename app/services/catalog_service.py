@@ -3,14 +3,27 @@ from app.domain.entities.game import Game
 from app.domain.entities.user import User
 from app.domain.enums.genre import Genre
 from app.domain.enums.platform import Platform
-from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError, PermissionError)
+from app.domain.exceptions.domain_exceptions import (ValidationError, DuplicateError, NotFoundError, PermissionError,)
+from app.integrations.rawg.rawg_client import RawgClient
+from app.integrations.rawg.rawg_mapper import RawgMapper
 
 
 class CatalogService:
-    #gerencia as regras de negócio relacionadas ao catálogo de jogos
+    # gerencia as regras de negócio relacionadas ao catálogo
 
-    def __init__(self, game_repository: GameRepository) -> None:
+    def __init__(
+        self,
+        game_repository: GameRepository,
+        rawg_client: RawgClient = None
+    ) -> None:
         self.game_repository = game_repository
+        self.rawg_client = rawg_client
+
+    def _get_rawg_client(self) -> RawgClient:
+        if self.rawg_client is None:
+            self.rawg_client = RawgClient()
+
+        return self.rawg_client
 
     def list_games(self) -> list[Game]:
         return self.game_repository.list_all()
@@ -43,6 +56,72 @@ class CatalogService:
             raise ValidationError("Plataforma inválida.")
 
         return self.game_repository.filter_by_platform(platform)
+
+    def search_external_games(
+        self,
+        user: User,
+        name: str
+    ) -> list[dict]:
+        self._check_admin_permission(user)
+
+        if not isinstance(name, str) or not name.strip():
+            raise ValidationError("Informe o nome do jogo para pesquisar.")
+
+        response = self._get_rawg_client().search_games(
+            name.strip(),
+            page_size=10
+        )
+
+        games = []
+
+        for item in response.get("results", []):
+            if not isinstance(item, dict):
+                continue
+
+            platforms = [
+                entry.get("platform", {}).get("name")
+                for entry in item.get("platforms", [])
+                if isinstance(entry, dict)
+                and isinstance(entry.get("platform"), dict)
+            ]
+
+            genres = [
+                entry.get("name")
+                for entry in item.get("genres", [])
+                if isinstance(entry, dict)
+            ]
+
+            games.append({
+                "rawg_id": item.get("id"),
+                "name": item.get("name"),
+                "released": item.get("released"),
+                "cover_url": item.get("background_image"),
+                "rating": item.get("rating"),
+                "genres": genres,
+                "platforms": platforms,
+            })
+
+        return games
+
+    def import_external_game(
+        self,
+        user: User,
+        rawg_id: int
+    ) -> Game:
+        self._check_admin_permission(user)
+
+        if (
+            isinstance(rawg_id, bool)
+            or not isinstance(rawg_id, int)
+            or rawg_id <= 0
+        ):
+            raise ValidationError("ID externo inválido.")
+
+        details = self._get_rawg_client().get_game_details(rawg_id)
+
+        game = RawgMapper.to_game(details)
+
+        return self.register_game(user, game)
 
     def register_game(self, user: User, game: Game) -> Game:
         self._check_admin_permission(user)
