@@ -1,6 +1,7 @@
 from flask import Flask, jsonify
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from flask_migrate import Migrate
+from werkzeug.middleware.proxy_fix import ProxyFix
 from app.config import Config
 from app.persistence.database import db
 
@@ -26,6 +27,10 @@ def create_app(test_config=None):
         and not (test_config or {}).get("WTF_CSRF_ENABLED", False)
     ):
         app.config["WTF_CSRF_ENABLED"] = False
+
+    if app.config.get("TRUST_PROXY"):
+        # um único proxy na frente (o do provedor de hospedagem)
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     db.init_app(app)
     migrate.init_app(app, db)
