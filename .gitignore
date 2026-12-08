@@ -1,6 +1,6 @@
 #ambiente virtual
 .venv/
-docs/
+
 #python
 __pycache__/
 *.py[cod]
