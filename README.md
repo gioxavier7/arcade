@@ -12,6 +12,31 @@ e removem jogos, ou os importam da [API RAWG](https://rawg.io/apidocs).
 - **Frontend:** templates Jinja com JavaScript puro, consumindo a API JSON
 - **Testes:** pytest, com 301 testes (unidade, serviços, repositórios e integração)
 
+## Aplicação em nuvem
+
+**https://arcadia-xrly.onrender.com**
+
+Já existem duas contas prontas para testar os dois perfis:
+
+| Perfil | E-mail | Senha | O que pode fazer |
+|---|---|---|---|
+| Administrador | `admin@gmail.com` | `12345678` | Tudo o que o usuário comum faz, mais a área **/admin**: cadastrar, editar e remover jogos e importar da RAWG |
+| Usuário comum | `nextage@gmail.com` | `12345678` | Catálogo, biblioteca pessoal e avaliações |
+
+> A hospedagem é gratuita: depois de 15 minutos sem acessos o servidor hiberna, e o **primeiro acesso
+> pode levar cerca de 1 minuto** para carregar. Depois disso, o site responde normalmente.
+
+### Posso criar outro administrador?
+
+- **Na nuvem, não.** Pelo site não existe forma de criar ou promover um administrador, e isso é
+  proposital: o cadastro sempre gera uma conta comum, para que nenhum usuário consiga se dar acesso
+  administrativo. A promoção só é feita por um script com acesso direto ao banco, cujas credenciais
+  são privadas. Para testar o perfil administrador na nuvem, use a conta `admin@gmail.com` acima.
+  Novas contas **comuns** podem ser criadas normalmente em **Cadastro**.
+- **Rodando localmente, sim.** No seu computador você tem acesso ao banco, então pode criar quantos
+  administradores quiser com `scripts/create_admin.py` (veja o passo 4 em
+  [Como rodar localmente](#4-criar-um-administrador-opcional)).
+
 ## Documentação
 
 | Documento | Conteúdo |
@@ -100,12 +125,35 @@ flask --app run db upgrade
 
 ### 4. Criar um administrador (opcional)
 
-O cadastro pelo site sempre cria contas comuns. Administradores são criados pelo terminal:
+O banco local começa vazio, sem nenhuma conta. O cadastro pelo site sempre cria contas comuns;
+administradores são criados pelo terminal, com o ambiente virtual ativo, na raiz do projeto.
+
+**Opção A: criar uma conta administradora nova**
 
 ```bash
-python scripts/create_admin.py                     # cria uma conta administradora nova
-python scripts/create_admin.py --promote EMAIL     # promove uma conta já cadastrada
+python scripts/create_admin.py
 ```
+
+O script mostra qual banco está usando e pergunta nome, e-mail e senha (mínimo de 8 caracteres,
+digitada duas vezes; ela não aparece na tela enquanto você digita):
+
+```
+Banco de dados: sqlite (C:\...\arcade\instance\arcadia.db)
+Nome do administrador: Professor
+E-mail do administrador: professor@email.com
+Senha (mínimo 8 caracteres):
+Confirme a senha:
+Administrador professor@email.com criado com sucesso (id 1).
+```
+
+**Opção B: promover uma conta já cadastrada pelo site**
+
+```bash
+python scripts/create_admin.py --promote professor@email.com
+```
+
+O script pede confirmação (`s`). Se a conta estiver logada, a permissão vale a partir da próxima
+página carregada.
 
 ### 5. Iniciar
 
