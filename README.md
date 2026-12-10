@@ -45,6 +45,27 @@ Já existem duas contas prontas para testar os dois perfis:
 | [docs/API.md](docs/API.md) | Todos os endpoints, com exemplos de chamada e respostas |
 | [docs/deploy.md](docs/deploy.md) | Publicação no Render |
 
+## Atividade Final de LPAAD (catálogo com CSV e notebook)
+
+A pasta [`atividade_final/`](atividade_final/) atende à Atividade Final de **Linguagem de Programação
+Aplicada à Análise de Dados**: uma versão reduzida do catálogo do Arcadia, que roda sozinha (sem Flask
+nem banco), salva os dados em CSV e é demonstrada num notebook.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `jogo.py` | Classe `Jogo`, baseada na entidade `Game` do Arcadia (mesmos atributos, validações e enums `Genre`/`Platform`), com `__str__`, favorito e contador de vezes iniciado |
+| `catalogo.py` | Classe `Catalogo`: cadastro com checagem de tipo e duplicidade, busca por nome, filtros por gênero e plataforma, remoção, favoritos, exportação e importação de CSV |
+| `excecoes.py` | `ValidationError`, `DuplicateError` e `NotFoundError`, a mesma hierarquia do domínio do Arcadia |
+| `catalogo_jogos.ipynb` | Notebook com a demonstração de todos os requisitos |
+| `catalogo_jogos.csv` | CSV exportado pelo notebook e importado de volta num catálogo vazio |
+
+- **Regra de duplicidade:** mesmo **nome** e mesma **desenvolvedora**, sem diferenciar maiúsculas.
+- **Funcionalidade adicional:** favoritar/desfavoritar e contar quantas vezes cada jogo foi iniciado;
+  os dois dados vão para o CSV e são recuperados na importação.
+
+Para executar, abra `catalogo_jogos.ipynb` no Jupyter, VS Code ou Google Colab, com os arquivos `.py`
+na mesma pasta, e rode todas as células. Requer Python 3.11 ou superior e nenhuma biblioteca externa.
+
 ## Arquitetura
 
 O código separa regras de negócio de detalhes de infraestrutura, em camadas:
